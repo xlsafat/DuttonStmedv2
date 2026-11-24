@@ -477,6 +477,19 @@ a:focus {
 .page-title {
   padding: 150px 0px 90px 0px;
   position: relative;
+  background-color: var(--footer-bg);
+}
+
+.page-title.bg-3 {
+  background: url("../images/bg/banner.jpg") no-repeat 50% 30%;
+  background-size: cover;
+  position: relative;
+}
+
+.page-title.bg-4 {
+  background: url("../images/bg/bg-4.jpg") no-repeat 50% 50%;
+  background-size: cover;
+  position: relative;
 }
 
 .page-title .block h1 {
