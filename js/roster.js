@@ -29,6 +29,26 @@
 
   var DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+  // A fixed palette (each checked for readable white text) so every staff
+  // member gets their own consistent colour, the same wherever they appear.
+  var STAFF_COLORS = [
+    '#2563eb', '#0f766e', '#c2410c', '#4338ca', '#047857',
+    '#be123c', '#0e7490', '#a21caf', '#475569', '#b91c1c'
+  ];
+
+  function colorForStaff(name) {
+    // FNV-1a hash -- a plain "hash*31 + charCode" degenerates badly when
+    // reduced mod 10 (31 is congruent to 1 mod 10), clustering most names
+    // onto a single colour. This mixes much more evenly.
+    var hash = 2166136261;
+    for (var i = 0; i < name.length; i++) {
+      hash ^= name.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    hash = hash >>> 0;
+    return STAFF_COLORS[hash % STAFF_COLORS.length];
+  }
+
   var selectedStaff = null; // name currently selected for click-to-assign
   var isReadOnly = false;
   var staff = [];
@@ -104,6 +124,7 @@
       var avatar = document.createElement('span');
       avatar.className = 'staff-avatar';
       avatar.textContent = initials(name);
+      avatar.style.background = colorForStaff(name);
       main.appendChild(avatar);
 
       var label = document.createElement('span');
@@ -188,6 +209,7 @@
           var assignedChip = document.createElement('div');
           assignedChip.className = 'assigned-chip';
           assignedChip.draggable = !isReadOnly;
+          assignedChip.style.background = colorForStaff(assignedName);
 
           var assignedMain = document.createElement('span');
           assignedMain.className = 'chip-main';
