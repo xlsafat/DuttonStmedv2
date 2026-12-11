@@ -13,18 +13,18 @@
   var STORAGE_KEY_ASSIGNMENTS = 'dsmp-roster-assignments';
 
   var SHIFTS = [
-    { id: 'mon-am', day: 'Monday', label: '9:00 AM – 5:00 PM' },
-    { id: 'mon-pm', day: 'Monday', label: '5:00 PM – 11:00 PM' },
-    { id: 'tue-am', day: 'Tuesday', label: '9:00 AM – 5:00 PM' },
-    { id: 'tue-pm', day: 'Tuesday', label: '5:00 PM – 11:00 PM' },
-    { id: 'wed-am', day: 'Wednesday', label: '9:00 AM – 5:00 PM' },
-    { id: 'wed-pm', day: 'Wednesday', label: '5:00 PM – 11:00 PM' },
-    { id: 'thu-am', day: 'Thursday', label: '9:00 AM – 5:00 PM' },
-    { id: 'thu-pm', day: 'Thursday', label: '5:00 PM – 11:00 PM' },
-    { id: 'fri-am', day: 'Friday', label: '9:00 AM – 5:00 PM' },
-    { id: 'fri-pm', day: 'Friday', label: '5:00 PM – 11:00 PM' },
-    { id: 'sat', day: 'Saturday', label: '8:00 AM – 3:00 PM' },
-    { id: 'sun', day: 'Sunday', label: '8:00 AM – 3:00 PM' }
+    { id: 'mon-am', day: 'Monday', label: '9:00 AM – 5:00 PM', period: 'am' },
+    { id: 'mon-pm', day: 'Monday', label: '5:00 PM – 11:00 PM', period: 'pm' },
+    { id: 'tue-am', day: 'Tuesday', label: '9:00 AM – 5:00 PM', period: 'am' },
+    { id: 'tue-pm', day: 'Tuesday', label: '5:00 PM – 11:00 PM', period: 'pm' },
+    { id: 'wed-am', day: 'Wednesday', label: '9:00 AM – 5:00 PM', period: 'am' },
+    { id: 'wed-pm', day: 'Wednesday', label: '5:00 PM – 11:00 PM', period: 'pm' },
+    { id: 'thu-am', day: 'Thursday', label: '9:00 AM – 5:00 PM', period: 'am' },
+    { id: 'thu-pm', day: 'Thursday', label: '5:00 PM – 11:00 PM', period: 'pm' },
+    { id: 'fri-am', day: 'Friday', label: '9:00 AM – 5:00 PM', period: 'am' },
+    { id: 'fri-pm', day: 'Friday', label: '5:00 PM – 11:00 PM', period: 'pm' },
+    { id: 'sat', day: 'Saturday', label: '8:00 AM – 3:00 PM', period: 'weekend' },
+    { id: 'sun', day: 'Sunday', label: '8:00 AM – 3:00 PM', period: 'weekend' }
   ];
 
   var DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -33,6 +33,15 @@
   var isReadOnly = false;
   var staff = [];
   var assignments = {};
+
+  function initials(name) {
+    var words = name.trim().split(/\s+/).filter(function (w) {
+      return w && /[A-Za-z0-9]/.test(w);
+    });
+    if (words.length === 0) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  }
 
   // ---- storage ----
 
@@ -92,9 +101,20 @@
       chip.dataset.name = name;
       if (name === selectedStaff) chip.classList.add('is-selected');
 
+      var main = document.createElement('span');
+      main.className = 'chip-main';
+
+      var avatar = document.createElement('span');
+      avatar.className = 'staff-avatar';
+      avatar.textContent = initials(name);
+      main.appendChild(avatar);
+
       var label = document.createElement('span');
+      label.className = 'chip-name';
       label.textContent = name;
-      chip.appendChild(label);
+      main.appendChild(label);
+
+      chip.appendChild(main);
 
       var removeBtn = document.createElement('button');
       removeBtn.type = 'button';
@@ -141,10 +161,12 @@
         var slot = document.createElement('div');
         slot.className = 'shift-slot';
         slot.dataset.shiftId = shift.id;
+        slot.dataset.period = shift.period;
 
         var label = document.createElement('div');
         label.className = 'shift-label';
-        label.textContent = shift.label;
+        label.innerHTML = '<i class="icofont-clock-time"></i>';
+        label.appendChild(document.createTextNode(shift.label));
         slot.appendChild(label);
 
         var dropZone = document.createElement('div');
@@ -156,9 +178,20 @@
           assignedChip.className = 'assigned-chip';
           assignedChip.draggable = !isReadOnly;
 
+          var assignedMain = document.createElement('span');
+          assignedMain.className = 'chip-main';
+
+          var assignedAvatar = document.createElement('span');
+          assignedAvatar.className = 'staff-avatar';
+          assignedAvatar.textContent = initials(assignedName);
+          assignedMain.appendChild(assignedAvatar);
+
           var nameSpan = document.createElement('span');
+          nameSpan.className = 'chip-name';
           nameSpan.textContent = assignedName;
-          assignedChip.appendChild(nameSpan);
+          assignedMain.appendChild(nameSpan);
+
+          assignedChip.appendChild(assignedMain);
 
           if (!isReadOnly) {
             var unassignBtn = document.createElement('button');
@@ -294,6 +327,7 @@
     if (isReadOnly) {
       document.body.classList.add('is-readonly');
       document.getElementById('readonly-note').hidden = false;
+      document.getElementById('roster-subtitle').textContent = 'A read-only view of this week\'s schedule.';
     } else {
       document.getElementById('staff-add-form').addEventListener('submit', function (e) {
         e.preventDefault();

@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Staff Roster (Internal) — Dutton Street Medical Practice</title>
 
+  <link rel="stylesheet" href="plugins/icofont/icofont.min.css">
   <link rel="stylesheet" href="css/style.css">
 
   <style>
@@ -19,35 +20,85 @@
 
     .roster-topbar {
       background: var(--footer-bg);
-      color: #fff;
-      padding: 14px 24px;
-      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+      padding: 10px 24px;
+      font-size: 12px;
       text-align: center;
+      letter-spacing: 0.2px;
+    }
+
+    .roster-topbar i {
+      margin-right: 6px;
+      color: var(--accent);
+    }
+
+    .roster-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 46px 20px 54px;
+      background: linear-gradient(120deg, #0f3d91 0%, #1652c4 55%, #17a768 100%);
+      color: #fff;
+    }
+
+    .roster-hero:before {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      width: 360px;
+      height: 360px;
+      top: -160px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+    }
+
+    .roster-hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .roster-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 16px;
+    }
+
+    .roster-hero h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 34px;
+      margin: 0 0 8px;
+      color: #fff;
+    }
+
+    .roster-hero p {
+      color: rgba(255, 255, 255, 0.85);
+      margin: 0;
+      font-size: 15px;
+      max-width: 620px;
     }
 
     .roster-wrap {
       max-width: 1180px;
-      margin: 0 auto;
-      padding: 32px 20px 0;
-    }
-
-    .roster-header h1 {
-      font-family: "Playfair Display", serif;
-      font-size: 28px;
-      margin: 0 0 6px;
-      color: var(--ink);
-    }
-
-    .roster-header p {
-      color: var(--body-muted);
-      margin: 0 0 28px;
-      font-size: 15px;
+      margin: -28px auto 0;
+      padding: 0 20px;
+      position: relative;
+      z-index: 2;
     }
 
     .roster-layout {
       display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 24px;
+      grid-template-columns: 240px 1fr;
+      gap: 22px;
       align-items: start;
     }
 
@@ -57,47 +108,96 @@
       }
     }
 
+    @keyframes rosterFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .staff-panel, .roster-grid-card {
       background: var(--surface);
       border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md, 12px);
-      padding: 18px;
+      border-radius: var(--radius-lg, 14px);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      animation: rosterFadeUp 0.5s ease both;
     }
 
-    .staff-panel h2, .roster-grid-card h2 {
+    .roster-grid-card {
+      animation-delay: 0.08s;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .panel-heading .icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-50);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .staff-panel .panel-heading .icon-badge {
+      background: var(--accent-50);
+      color: var(--accent);
+    }
+
+    .panel-heading h2 {
+      font-size: 13px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       color: var(--body-muted);
-      margin: 0 0 14px;
+      margin: 0;
     }
 
     .staff-add-form {
       display: flex;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .staff-add-form input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
+      padding: 9px 12px;
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
+      border-radius: 50px;
       font-size: 14px;
       background: var(--body-bg);
       color: var(--ink);
+    }
+
+    .staff-add-form input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-50);
     }
 
     .staff-add-form button {
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 50px;
+      padding: 9px 16px;
       font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .staff-add-form button:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
     }
 
     .staff-pool {
@@ -112,13 +212,49 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--primary-50);
+      background: var(--surface);
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 50px;
+      padding: 6px 8px 6px 6px;
       font-size: 14px;
+      font-weight: 500;
       cursor: grab;
       user-select: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .staff-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .staff-chip .chip-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .staff-chip .chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .staff-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .staff-chip.is-selected {
@@ -133,12 +269,20 @@
       cursor: pointer;
       font-size: 13px;
       line-height: 1;
-      padding: 2px 4px;
+      padding: 4px 6px;
+      border-radius: 50%;
+    }
+
+    .staff-chip .remove-staff:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--ink);
     }
 
     .staff-empty-note {
       font-size: 13px;
       color: var(--muted);
+      text-align: center;
+      padding: 10px 0;
     }
 
     .roster-days {
@@ -151,26 +295,48 @@
       font-size: 15px;
       margin: 0 0 10px;
       color: var(--ink);
+      font-weight: 700;
     }
 
     .shift-slot {
-      border: 1px dashed var(--border-soft);
-      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--border-soft);
+      border-radius: 10px;
       padding: 10px;
       margin-bottom: 10px;
       background: var(--bg-soft);
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .shift-slot[data-period="am"] {
+      border-left-color: var(--primary);
+    }
+
+    .shift-slot[data-period="pm"] {
+      border-left-color: #f0b429;
+    }
+
+    .shift-slot[data-period="weekend"] {
+      border-left-color: var(--accent);
     }
 
     .shift-slot.is-dragover {
       border-color: var(--accent);
       background: var(--accent-50);
+      box-shadow: var(--shadow-sm);
     }
 
     .shift-slot .shift-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       font-size: 12px;
       color: var(--body-muted);
       margin-bottom: 8px;
+    }
+
+    .shift-slot .shift-label i {
+      font-size: 11px;
     }
 
     .drop-zone {
@@ -184,13 +350,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
       border-radius: 8px;
       padding: 7px 9px;
       font-size: 13px;
+      font-weight: 600;
       width: 100%;
       cursor: grab;
+      box-shadow: var(--shadow-sm);
+      animation: rosterFadeUp 0.25s ease both;
+    }
+
+    .assigned-chip .chip-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .assigned-chip .staff-avatar {
+      width: 20px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.25);
+      font-size: 10px;
+    }
+
+    .assigned-chip .chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .assigned-chip .unassign {
@@ -218,33 +407,49 @@
       background: transparent;
       border: 1px solid var(--border-soft);
       color: var(--body-muted);
-      border-radius: 8px;
-      padding: 8px 14px;
+      border-radius: 50px;
+      padding: 9px 16px;
       font-size: 13px;
       cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
 
     .roster-actions button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: #d94c4c;
+      color: #d94c4c;
     }
 
     .roster-share {
-      margin-top: 24px;
+      margin-top: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg, 14px);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .roster-share button {
+    .roster-share button#share-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: var(--primary);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
+      border-radius: 50px;
+      padding: 10px 18px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .roster-share button#share-link-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
     }
 
     .share-link-box {
@@ -257,11 +462,11 @@
     .share-link-box input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
+      padding: 9px 12px;
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
+      border-radius: 50px;
       font-size: 13px;
-      background: var(--surface);
+      background: var(--bg-soft);
       color: var(--ink);
     }
 
@@ -269,11 +474,21 @@
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 50px;
+      padding: 8px 16px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .share-link-box button:hover {
+      transform: translateY(-1px);
+    }
+
+    .share-link-box[hidden] {
+      display: none;
     }
 
     .readonly-note {
@@ -282,8 +497,19 @@
       color: var(--body-muted);
       background: var(--bg-soft);
       border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .readonly-note i {
+      color: var(--accent);
+    }
+
+    .readonly-note[hidden] {
+      display: none;
     }
 
     body.is-readonly .staff-panel,
@@ -297,22 +523,28 @@
     }
 
     body.is-readonly .shift-slot {
-      border-style: solid;
+      border-left-width: 4px;
     }
   </style>
 </head>
 <body>
-  <div class="roster-topbar">Internal staff tool — not part of the public website, and not shown to patients.</div>
+  <div class="roster-topbar"><i class="icofont-eye-alt"></i>Internal staff tool — not part of the public website, and not shown to patients.</div>
+
+  <div class="roster-hero">
+    <div class="roster-hero-inner">
+      <span class="roster-badge"><i class="icofont-calendar"></i> Staff scheduling</span>
+      <h1>Weekly Staff Roster</h1>
+      <p id="roster-subtitle">Drag a staff member onto a shift (or on a touchscreen: tap a name, then tap the shift). Changes save automatically on this device.</p>
+    </div>
+  </div>
 
   <div class="roster-wrap">
-    <div class="roster-header">
-      <h1>Weekly Staff Roster</h1>
-      <p>Drag a staff member onto a shift (or on a touchscreen: tap a name, then tap the shift). Saved automatically on this device.</p>
-    </div>
-
     <div class="roster-layout">
       <div class="staff-panel">
-        <h2>Staff</h2>
+        <div class="panel-heading">
+          <span class="icon-badge"><i class="icofont-ui-user"></i></span>
+          <h2>Staff</h2>
+        </div>
         <form class="staff-add-form" id="staff-add-form">
           <input type="text" id="staff-name-input" placeholder="Add a name" maxlength="40" autocomplete="off">
           <button type="submit">Add</button>
@@ -322,20 +554,23 @@
       </div>
 
       <div class="roster-grid-card">
-        <h2>This Week</h2>
+        <div class="panel-heading">
+          <span class="icon-badge"><i class="icofont-clock-time"></i></span>
+          <h2>This Week</h2>
+        </div>
         <div class="roster-days" id="roster-days"></div>
       </div>
     </div>
 
     <div class="roster-share" id="roster-share-row">
-      <button type="button" id="share-link-btn">Get view-only link to share</button>
+      <button type="button" id="share-link-btn"><i class="icofont-link"></i> Get view-only link to share</button>
       <div class="share-link-box" id="share-link-box" hidden>
         <input type="text" id="share-link-input" readonly>
         <button type="button" id="copy-link-btn">Copy</button>
       </div>
     </div>
 
-    <p class="readonly-note" id="readonly-note" hidden>You're viewing a shared, read-only snapshot of the roster — it won't update if the schedule changes later. Ask for a fresh link if you need the latest version.</p>
+    <p class="readonly-note" id="readonly-note" hidden><i class="icofont-info-circle"></i> You're viewing a shared, read-only snapshot of the roster — it won't update if the schedule changes later. Ask for a fresh link if you need the latest version.</p>
 
     <div class="roster-actions" id="roster-actions-row">
       <button type="button" id="clear-roster-btn">Clear all shift assignments</button>
