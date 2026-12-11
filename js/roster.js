@@ -89,12 +89,9 @@
     var emptyNote = document.getElementById('staff-empty-note');
     pool.innerHTML = '';
 
-    var assignedNames = Object.keys(assignments).map(function (k) { return assignments[k]; });
-    var unassigned = staff.filter(function (name) { return assignedNames.indexOf(name) === -1; });
-
     emptyNote.hidden = staff.length > 0;
 
-    unassigned.forEach(function (name) {
+    staff.forEach(function (name) {
       var chip = document.createElement('div');
       chip.className = 'staff-chip';
       chip.draggable = true;
@@ -116,6 +113,17 @@
 
       chip.appendChild(main);
 
+      var shiftCount = Object.keys(assignments).filter(function (shiftId) {
+        return assignments[shiftId] === name;
+      }).length;
+      if (shiftCount > 0) {
+        var countBadge = document.createElement('span');
+        countBadge.className = 'shift-count-badge';
+        countBadge.textContent = shiftCount;
+        countBadge.setAttribute('aria-label', shiftCount + ' shift' + (shiftCount === 1 ? '' : 's') + ' assigned');
+        chip.appendChild(countBadge);
+      }
+
       var removeBtn = document.createElement('button');
       removeBtn.type = 'button';
       removeBtn.className = 'remove-staff';
@@ -124,6 +132,9 @@
       removeBtn.addEventListener('click', function (e) {
         e.stopPropagation();
         staff = staff.filter(function (n) { return n !== name; });
+        Object.keys(assignments).forEach(function (shiftId) {
+          if (assignments[shiftId] === name) delete assignments[shiftId];
+        });
         if (selectedStaff === name) selectedStaff = null;
         saveLocal();
         renderAll();
