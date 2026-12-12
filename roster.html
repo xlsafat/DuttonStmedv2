@@ -87,6 +87,43 @@
       max-width: 620px;
     }
 
+    .week-label-input {
+      display: block;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 16px;
+      margin: 0 0 14px;
+      max-width: 340px;
+      width: 100%;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .week-label-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 400;
+    }
+
+    .week-label-input:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .week-label-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #fff;
+    }
+
+    body.is-readonly .week-label-input {
+      border-color: transparent;
+      background: transparent;
+      padding: 6px 0;
+      pointer-events: none;
+    }
+
     .roster-wrap {
       max-width: 1180px;
       margin: -28px auto 0;
@@ -327,6 +364,28 @@
       border: none;
       padding: 0;
       cursor: pointer;
+    }
+
+    .color-edit-badge {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--body-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      pointer-events: none;
+    }
+
+    .staff-avatar-wrap:hover .color-edit-badge {
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .staff-chip.is-selected {
@@ -658,6 +717,7 @@
     <div class="roster-hero-inner">
       <span class="roster-badge"><i class="icofont-calendar"></i> Staff scheduling</span>
       <h1>Weekly Staff Roster</h1>
+      <input type="text" id="week-label-input" class="week-label-input" placeholder="Click to set the week this roster covers (e.g. 15 – 21 Dec 2026)" maxlength="60" autocomplete="off">
       <p id="roster-subtitle">Drag a staff member onto a shift (or on a touchscreen: tap a name, then tap the shift). Changes save automatically on this device.</p>
     </div>
   </div>

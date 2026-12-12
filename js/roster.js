@@ -13,6 +13,7 @@
   var STORAGE_KEY_ASSIGNMENTS = 'dsmp-roster-assignments';
   var STORAGE_KEY_COLORS = 'dsmp-roster-colors';
   var STORAGE_KEY_TIMES = 'dsmp-roster-times';
+  var STORAGE_KEY_WEEK = 'dsmp-roster-week';
 
   var SHIFTS = [
     { id: 'mon-am', day: 'Monday', label: '9:00 AM – 5:00 PM', period: 'am' },
@@ -35,7 +36,9 @@
   // member gets their own consistent colour, the same wherever they appear.
   var STAFF_COLORS = [
     '#2563eb', '#0f766e', '#c2410c', '#4338ca', '#047857',
-    '#be123c', '#0e7490', '#a21caf', '#475569', '#b91c1c'
+    '#be123c', '#0e7490', '#a21caf', '#475569', '#b91c1c',
+    '#7c3aed', '#b45309', '#15803d', '#9d174d', '#374151',
+    '#4d7c0f', '#86198f'
   ];
 
   function colorForStaff(name) {
@@ -62,6 +65,7 @@
   var assignments = {};
   var customColors = {}; // name -> admin-chosen hex colour override
   var customTimes = {}; // shiftId -> admin-edited time label override
+  var weekLabel = ''; // free-text label for which week this roster covers
   var activeFilter = ''; // name currently filtered to, '' = show everyone
 
   function initials(name) {
@@ -96,6 +100,7 @@
     } catch (e) {
       customTimes = {};
     }
+    weekLabel = localStorage.getItem(STORAGE_KEY_WEEK) || '';
   }
 
   function saveLocal() {
@@ -104,6 +109,7 @@
       localStorage.setItem(STORAGE_KEY_ASSIGNMENTS, JSON.stringify(assignments));
       localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(customColors));
       localStorage.setItem(STORAGE_KEY_TIMES, JSON.stringify(customTimes));
+      localStorage.setItem(STORAGE_KEY_WEEK, weekLabel);
     } catch (e) {
       /* localStorage unavailable (private browsing, etc.) -- roster just won't persist */
     }
@@ -167,6 +173,12 @@
         renderAll();
       });
       avatarWrap.appendChild(colorInput);
+
+      var colorBadge = document.createElement('span');
+      colorBadge.className = 'color-edit-badge';
+      colorBadge.innerHTML = '<i class="icofont-paint-brush"></i>';
+      colorBadge.setAttribute('aria-hidden', 'true');
+      avatarWrap.appendChild(colorBadge);
 
       main.appendChild(avatarWrap);
 
@@ -453,7 +465,7 @@
   }
 
   function buildShareLink() {
-    var encoded = encodeState({ a: assignments, c: customColors, t: customTimes });
+    var encoded = encodeState({ a: assignments, c: customColors, t: customTimes, w: weekLabel });
     var url = location.origin + location.pathname + '?view=' + encoded;
     var box = document.getElementById('share-link-box');
     var input = document.getElementById('share-link-input');
@@ -489,6 +501,7 @@
         assignments = decoded.a || {};
         customColors = decoded.c || {};
         customTimes = decoded.t || {};
+        weekLabel = decoded.w || '';
         isReadOnly = true;
       } catch (e) {
         isReadOnly = false;
@@ -498,11 +511,26 @@
       loadLocal();
     }
 
+    var weekInput = document.getElementById('week-label-input');
+    weekInput.value = weekLabel;
+
     if (isReadOnly) {
       document.body.classList.add('is-readonly');
       document.getElementById('readonly-note').hidden = false;
       document.getElementById('roster-subtitle').textContent = 'A read-only view of this week\'s schedule.';
+      weekInput.readOnly = true;
+      weekInput.tabIndex = -1;
+      if (!weekLabel) {
+        weekInput.style.display = 'none';
+      } else {
+        weekInput.placeholder = '';
+      }
     } else {
+      weekInput.addEventListener('input', function () {
+        weekLabel = weekInput.value;
+        saveLocal();
+      });
+
       document.getElementById('staff-add-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var input = document.getElementById('staff-name-input');
