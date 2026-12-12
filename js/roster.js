@@ -11,6 +11,8 @@
 
   var STORAGE_KEY_STAFF = 'dsmp-roster-staff';
   var STORAGE_KEY_ASSIGNMENTS = 'dsmp-roster-assignments';
+  var STORAGE_KEY_COLORS = 'dsmp-roster-colors';
+  var STORAGE_KEY_TIMES = 'dsmp-roster-times';
 
   var SHIFTS = [
     { id: 'mon-am', day: 'Monday', label: '9:00 AM – 5:00 PM', period: 'am' },
@@ -37,6 +39,7 @@
   ];
 
   function colorForStaff(name) {
+    if (customColors[name]) return customColors[name];
     // FNV-1a hash -- a plain "hash*31 + charCode" degenerates badly when
     // reduced mod 10 (31 is congruent to 1 mod 10), clustering most names
     // onto a single colour. This mixes much more evenly.
@@ -49,10 +52,17 @@
     return STAFF_COLORS[hash % STAFF_COLORS.length];
   }
 
+  function shiftLabel(shift) {
+    return customTimes[shift.id] || shift.label;
+  }
+
   var selectedStaff = null; // name currently selected for click-to-assign
   var isReadOnly = false;
   var staff = [];
   var assignments = {};
+  var customColors = {}; // name -> admin-chosen hex colour override
+  var customTimes = {}; // shiftId -> admin-edited time label override
+  var activeFilter = ''; // name currently filtered to, '' = show everyone
 
   function initials(name) {
     var words = name.trim().split(/\s+/).filter(function (w) {
@@ -76,12 +86,24 @@
     } catch (e) {
       assignments = {};
     }
+    try {
+      customColors = JSON.parse(localStorage.getItem(STORAGE_KEY_COLORS) || '{}');
+    } catch (e) {
+      customColors = {};
+    }
+    try {
+      customTimes = JSON.parse(localStorage.getItem(STORAGE_KEY_TIMES) || '{}');
+    } catch (e) {
+      customTimes = {};
+    }
   }
 
   function saveLocal() {
     try {
       localStorage.setItem(STORAGE_KEY_STAFF, JSON.stringify(staff));
       localStorage.setItem(STORAGE_KEY_ASSIGNMENTS, JSON.stringify(assignments));
+      localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(customColors));
+      localStorage.setItem(STORAGE_KEY_TIMES, JSON.stringify(customTimes));
     } catch (e) {
       /* localStorage unavailable (private browsing, etc.) -- roster just won't persist */
     }
@@ -118,14 +140,35 @@
       chip.dataset.name = name;
       if (name === selectedStaff) chip.classList.add('is-selected');
 
+      if (name === activeFilter) chip.classList.add('is-filter-match');
+
       var main = document.createElement('span');
       main.className = 'chip-main';
+
+      var avatarWrap = document.createElement('label');
+      avatarWrap.className = 'staff-avatar-wrap';
+      avatarWrap.title = "Click to change " + name + "'s colour";
+      avatarWrap.addEventListener('click', function (e) { e.stopPropagation(); });
 
       var avatar = document.createElement('span');
       avatar.className = 'staff-avatar';
       avatar.textContent = initials(name);
       avatar.style.background = colorForStaff(name);
-      main.appendChild(avatar);
+      avatarWrap.appendChild(avatar);
+
+      var colorInput = document.createElement('input');
+      colorInput.type = 'color';
+      colorInput.className = 'color-input';
+      colorInput.value = colorForStaff(name);
+      colorInput.setAttribute('aria-label', 'Colour for ' + name);
+      colorInput.addEventListener('input', function () {
+        customColors[name] = colorInput.value;
+        saveLocal();
+        renderAll();
+      });
+      avatarWrap.appendChild(colorInput);
+
+      main.appendChild(avatarWrap);
 
       var label = document.createElement('span');
       label.className = 'chip-name';
@@ -195,16 +238,39 @@
         slot.dataset.shiftId = shift.id;
         slot.dataset.period = shift.period;
 
+        var assignedName = assignments[shift.id];
+
+        if (activeFilter) {
+          if (assignedName === activeFilter) slot.classList.add('is-filter-match');
+          else slot.classList.add('is-filter-dim');
+        }
+
         var label = document.createElement('div');
         label.className = 'shift-label';
         label.innerHTML = '<i class="icofont-clock-time"></i>';
-        label.appendChild(document.createTextNode(shift.label));
+
+        var labelText = document.createElement('span');
+        labelText.className = 'shift-label-text';
+        labelText.textContent = shiftLabel(shift);
+        label.appendChild(labelText);
+
+        if (!isReadOnly) {
+          var editTimeBtn = document.createElement('button');
+          editTimeBtn.type = 'button';
+          editTimeBtn.className = 'edit-time-btn';
+          editTimeBtn.innerHTML = '<i class="icofont-pencil-alt-2"></i>';
+          editTimeBtn.setAttribute('aria-label', 'Edit time for ' + shift.day + ' ' + shift.label);
+          editTimeBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            startEditingTime(shift, slot);
+          });
+          label.appendChild(editTimeBtn);
+        }
+
         slot.appendChild(label);
 
         var dropZone = document.createElement('div');
         dropZone.className = 'drop-zone';
-
-        var assignedName = assignments[shift.id];
         if (assignedName) {
           var assignedChip = document.createElement('div');
           assignedChip.className = 'assigned-chip';
@@ -292,7 +358,80 @@
     });
   }
 
+  function startEditingTime(shift, slot) {
+    var labelDiv = slot.querySelector('.shift-label');
+    labelDiv.innerHTML = '';
+
+    var icon = document.createElement('i');
+    icon.className = 'icofont-clock-time';
+    labelDiv.appendChild(icon);
+
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'time-edit-input';
+    input.maxLength = 40;
+    input.value = shiftLabel(shift);
+    labelDiv.appendChild(input);
+
+    var committed = false;
+    function commit() {
+      if (committed) return;
+      committed = true;
+      var val = input.value.trim();
+      if (val && val !== shift.label) {
+        customTimes[shift.id] = val;
+      } else {
+        delete customTimes[shift.id];
+      }
+      saveLocal();
+      renderAll();
+    }
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commit();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        committed = true; // discard
+        renderAll();
+      }
+    });
+    input.addEventListener('blur', commit);
+    input.focus();
+    input.select();
+  }
+
+  function renderStaffFilterOptions() {
+    var select = document.getElementById('staff-filter-select');
+    if (!select) return;
+
+    var names = {};
+    staff.forEach(function (n) { names[n] = true; });
+    Object.keys(assignments).forEach(function (id) {
+      if (assignments[id]) names[assignments[id]] = true;
+    });
+    var sorted = Object.keys(names).sort(function (a, b) { return a.localeCompare(b); });
+
+    if (sorted.indexOf(activeFilter) === -1) activeFilter = '';
+
+    select.innerHTML = '';
+    var allOption = document.createElement('option');
+    allOption.value = '';
+    allOption.textContent = 'All staff';
+    select.appendChild(allOption);
+
+    sorted.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    });
+    select.value = activeFilter;
+  }
+
   function renderAll() {
+    renderStaffFilterOptions();
     renderShiftGrid();
     if (!isReadOnly) renderStaffPool();
   }
@@ -314,7 +453,7 @@
   }
 
   function buildShareLink() {
-    var encoded = encodeState({ a: assignments });
+    var encoded = encodeState({ a: assignments, c: customColors, t: customTimes });
     var url = location.origin + location.pathname + '?view=' + encoded;
     var box = document.getElementById('share-link-box');
     var input = document.getElementById('share-link-input');
@@ -348,6 +487,8 @@
       try {
         var decoded = decodeState(viewData);
         assignments = decoded.a || {};
+        customColors = decoded.c || {};
+        customTimes = decoded.t || {};
         isReadOnly = true;
       } catch (e) {
         isReadOnly = false;
@@ -377,6 +518,11 @@
       document.getElementById('share-link-btn').addEventListener('click', buildShareLink);
       document.getElementById('copy-link-btn').addEventListener('click', copyShareLink);
     }
+
+    document.getElementById('staff-filter-select').addEventListener('change', function (e) {
+      activeFilter = e.target.value;
+      renderShiftGrid();
+    });
 
     renderAll();
   }
