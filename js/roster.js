@@ -36,9 +36,7 @@
   // member gets their own consistent colour, the same wherever they appear.
   var STAFF_COLORS = [
     '#2563eb', '#0f766e', '#c2410c', '#4338ca', '#047857',
-    '#be123c', '#0e7490', '#a21caf', '#475569', '#b91c1c',
-    '#7c3aed', '#b45309', '#15803d', '#9d174d', '#374151',
-    '#4d7c0f', '#86198f'
+    '#be123c', '#0e7490', '#a21caf', '#475569', '#b91c1c'
   ];
 
   function colorForStaff(name) {
@@ -57,6 +55,55 @@
 
   function shiftLabel(shift) {
     return customTimes[shift.id] || shift.label;
+  }
+
+  // ---- colour swatch picker (fixed palette -- no free-form colour choice) ----
+
+  var colorPopover = null;
+  var colorPopoverTarget = null; // name currently being recoloured
+
+  function ensureColorPopover() {
+    if (colorPopover) return colorPopover;
+    colorPopover = document.createElement('div');
+    colorPopover.className = 'color-popover';
+    colorPopover.hidden = true;
+    colorPopover.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    STAFF_COLORS.forEach(function (hex) {
+      var swatch = document.createElement('button');
+      swatch.type = 'button';
+      swatch.className = 'color-swatch-btn';
+      swatch.style.background = hex;
+      swatch.setAttribute('aria-label', 'Choose colour ' + hex);
+      swatch.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (colorPopoverTarget) {
+          customColors[colorPopoverTarget] = hex;
+          saveLocal();
+        }
+        hideColorPopover();
+        renderAll();
+      });
+      colorPopover.appendChild(swatch);
+    });
+
+    document.body.appendChild(colorPopover);
+    document.addEventListener('click', hideColorPopover);
+    return colorPopover;
+  }
+
+  function hideColorPopover() {
+    if (colorPopover) colorPopover.hidden = true;
+    colorPopoverTarget = null;
+  }
+
+  function showColorPopoverFor(name, anchorEl) {
+    var popover = ensureColorPopover();
+    colorPopoverTarget = name;
+    var rect = anchorEl.getBoundingClientRect();
+    popover.style.top = (rect.bottom + window.scrollY + 6) + 'px';
+    popover.style.left = (rect.left + window.scrollX) + 'px';
+    popover.hidden = false;
   }
 
   var selectedStaff = null; // name currently selected for click-to-assign
@@ -151,28 +198,25 @@
       var main = document.createElement('span');
       main.className = 'chip-main';
 
-      var avatarWrap = document.createElement('label');
+      var avatarWrap = document.createElement('button');
+      avatarWrap.type = 'button';
       avatarWrap.className = 'staff-avatar-wrap';
       avatarWrap.title = "Click to change " + name + "'s colour";
-      avatarWrap.addEventListener('click', function (e) { e.stopPropagation(); });
+      avatarWrap.setAttribute('aria-label', "Change " + name + "'s colour");
+      avatarWrap.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (colorPopoverTarget === name && colorPopover && !colorPopover.hidden) {
+          hideColorPopover();
+        } else {
+          showColorPopoverFor(name, avatarWrap);
+        }
+      });
 
       var avatar = document.createElement('span');
       avatar.className = 'staff-avatar';
       avatar.textContent = initials(name);
       avatar.style.background = colorForStaff(name);
       avatarWrap.appendChild(avatar);
-
-      var colorInput = document.createElement('input');
-      colorInput.type = 'color';
-      colorInput.className = 'color-input';
-      colorInput.value = colorForStaff(name);
-      colorInput.setAttribute('aria-label', 'Colour for ' + name);
-      colorInput.addEventListener('input', function () {
-        customColors[name] = colorInput.value;
-        saveLocal();
-        renderAll();
-      });
-      avatarWrap.appendChild(colorInput);
 
       var colorBadge = document.createElement('span');
       colorBadge.className = 'color-edit-badge';
@@ -212,6 +256,7 @@
           if (assignments[shiftId] === name) delete assignments[shiftId];
         });
         if (selectedStaff === name) selectedStaff = null;
+        if (colorPopoverTarget === name) hideColorPopover();
         saveLocal();
         renderAll();
       });
