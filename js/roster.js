@@ -57,6 +57,18 @@
     return customTimes[shift.id] || shift.label;
   }
 
+  var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // dayIndex: 0 = Monday (the date picked in "Week starting") ... 6 = Sunday.
+  function formatDayDate(dayIndex) {
+    if (!weekStart) return '';
+    var parts = weekStart.split('-');
+    var y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+    if (!y || !m || !d) return '';
+    var date = new Date(y, m - 1, d + dayIndex);
+    return date.getDate() + ' ' + MONTH_NAMES[date.getMonth()];
+  }
+
   // ---- colour swatch picker (fixed palette -- no free-form colour choice) ----
 
   var colorPopover = null;
@@ -112,7 +124,7 @@
   var assignments = {};
   var customColors = {}; // name -> admin-chosen hex colour override
   var customTimes = {}; // shiftId -> admin-edited time label override
-  var weekLabel = ''; // free-text label for which week this roster covers
+  var weekStart = ''; // ISO date (YYYY-MM-DD) of the Monday this roster covers
   var activeFilter = ''; // name currently filtered to, '' = show everyone
 
   function initials(name) {
@@ -147,7 +159,7 @@
     } catch (e) {
       customTimes = {};
     }
-    weekLabel = localStorage.getItem(STORAGE_KEY_WEEK) || '';
+    weekStart = localStorage.getItem(STORAGE_KEY_WEEK) || '';
   }
 
   function saveLocal() {
@@ -156,7 +168,7 @@
       localStorage.setItem(STORAGE_KEY_ASSIGNMENTS, JSON.stringify(assignments));
       localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(customColors));
       localStorage.setItem(STORAGE_KEY_TIMES, JSON.stringify(customTimes));
-      localStorage.setItem(STORAGE_KEY_WEEK, weekLabel);
+      localStorage.setItem(STORAGE_KEY_WEEK, weekStart);
     } catch (e) {
       /* localStorage unavailable (private browsing, etc.) -- roster just won't persist */
     }
@@ -280,13 +292,20 @@
     var container = document.getElementById('roster-days');
     container.innerHTML = '';
 
-    DAY_ORDER.forEach(function (day) {
+    DAY_ORDER.forEach(function (day, dayIndex) {
       var dayShifts = SHIFTS.filter(function (s) { return s.day === day; });
       var col = document.createElement('div');
       col.className = 'day-column';
 
       var heading = document.createElement('h3');
-      heading.textContent = day;
+      heading.textContent = day + ' ';
+      var dateLabel = formatDayDate(dayIndex);
+      if (dateLabel) {
+        var dateSpan = document.createElement('span');
+        dateSpan.className = 'day-date';
+        dateSpan.textContent = dateLabel;
+        heading.appendChild(dateSpan);
+      }
       col.appendChild(heading);
 
       dayShifts.forEach(function (shift) {
@@ -510,7 +529,7 @@
   }
 
   function buildShareLink() {
-    var encoded = encodeState({ a: assignments, c: customColors, t: customTimes, w: weekLabel });
+    var encoded = encodeState({ a: assignments, c: customColors, t: customTimes, w: weekStart });
     var url = location.origin + location.pathname + '?view=' + encoded;
     var box = document.getElementById('share-link-box');
     var input = document.getElementById('share-link-input');
@@ -546,7 +565,7 @@
         assignments = decoded.a || {};
         customColors = decoded.c || {};
         customTimes = decoded.t || {};
-        weekLabel = decoded.w || '';
+        weekStart = decoded.w || '';
         isReadOnly = true;
       } catch (e) {
         isReadOnly = false;
@@ -556,24 +575,22 @@
       loadLocal();
     }
 
-    var weekInput = document.getElementById('week-label-input');
-    weekInput.value = weekLabel;
+    var weekInput = document.getElementById('week-start-input');
+    weekInput.value = weekStart;
 
     if (isReadOnly) {
       document.body.classList.add('is-readonly');
       document.getElementById('readonly-note').hidden = false;
       document.getElementById('roster-subtitle').textContent = 'A read-only view of this week\'s schedule.';
-      weekInput.readOnly = true;
       weekInput.tabIndex = -1;
-      if (!weekLabel) {
-        weekInput.style.display = 'none';
-      } else {
-        weekInput.placeholder = '';
+      if (!weekStart) {
+        document.querySelector('.week-picker').style.display = 'none';
       }
     } else {
       weekInput.addEventListener('input', function () {
-        weekLabel = weekInput.value;
+        weekStart = weekInput.value;
         saveLocal();
+        renderShiftGrid();
       });
 
       document.getElementById('staff-add-form').addEventListener('submit', function (e) {

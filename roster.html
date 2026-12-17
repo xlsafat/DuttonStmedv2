@@ -87,40 +87,63 @@
       max-width: 620px;
     }
 
-    .week-label-input {
-      display: block;
+    .week-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 50px;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
       padding: 6px 16px;
       margin: 0 0 14px;
-      max-width: 340px;
-      width: 100%;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .week-label-input::placeholder {
-      color: rgba(255, 255, 255, 0.7);
-      font-weight: 400;
-    }
-
-    .week-label-input:hover {
+    .week-picker:hover {
       background: rgba(255, 255, 255, 0.18);
     }
 
-    .week-label-input:focus {
-      outline: none;
+    .week-picker:focus-within {
       background: rgba(255, 255, 255, 0.2);
       border-color: #fff;
     }
 
-    body.is-readonly .week-label-input {
+    .week-picker-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .week-start-input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0;
+      color-scheme: dark;
+    }
+
+    .week-start-input:focus {
+      outline: none;
+    }
+
+    .week-start-input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    body.is-readonly .week-picker {
       border-color: transparent;
       background: transparent;
       padding: 6px 0;
+    }
+
+    body.is-readonly .week-start-input {
       pointer-events: none;
     }
 
@@ -460,6 +483,12 @@
       font-weight: 700;
     }
 
+    .day-date {
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--body-muted);
+    }
+
     .shift-slot {
       border: 1px solid var(--border-soft);
       border-left: 4px solid var(--border-soft);
@@ -744,7 +773,10 @@
     <div class="roster-hero-inner">
       <span class="roster-badge"><i class="icofont-calendar"></i> Staff scheduling</span>
       <h1>Weekly Staff Roster</h1>
-      <input type="text" id="week-label-input" class="week-label-input" placeholder="Click to set the week this roster covers (e.g. 15 – 21 Dec 2026)" maxlength="60" autocomplete="off">
+      <div class="week-picker">
+        <label for="week-start-input" class="week-picker-label"><i class="icofont-calendar"></i> Week starting</label>
+        <input type="date" id="week-start-input" class="week-start-input">
+      </div>
       <p id="roster-subtitle">Drag a staff member onto a shift (or on a touchscreen: tap a name, then tap the shift). Changes save automatically on this device.</p>
     </div>
   </div>
