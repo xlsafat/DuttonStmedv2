@@ -308,6 +308,8 @@
       }
       col.appendChild(heading);
 
+      var dayHasMatch = false;
+
       dayShifts.forEach(function (shift) {
         var slot = document.createElement('div');
         slot.className = 'shift-slot';
@@ -317,8 +319,12 @@
         var assignedName = assignments[shift.id];
 
         if (activeFilter) {
-          if (assignedName === activeFilter) slot.classList.add('is-filter-match');
-          else slot.classList.add('is-filter-dim');
+          if (assignedName === activeFilter) {
+            slot.classList.add('is-filter-match');
+            dayHasMatch = true;
+          } else {
+            slot.classList.add('is-filter-hidden');
+          }
         }
 
         var label = document.createElement('div');
@@ -429,6 +435,10 @@
         slot.appendChild(dropZone);
         col.appendChild(slot);
       });
+
+      if (activeFilter && !dayHasMatch) {
+        col.classList.add('is-filter-hidden');
+      }
 
       container.appendChild(col);
     });
